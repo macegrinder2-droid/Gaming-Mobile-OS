@@ -32,6 +32,7 @@
   #bt i { width: max(8px, 1.4vmin); height: max(8px, 1.4vmin); border-radius: 50%; background: #555; box-shadow: 0 0 0 rgba(0,0,0,0); transition: background .3s, box-shadow .3s; }
   #bt.ok i { background: #2dff9a; box-shadow: 0 0 10px #2dff9a; }
   #bt.wait i { background: #ffb400; box-shadow: 0 0 10px #ffb400; }
+  .phonename { font-size: 22px; font-weight: 600; padding: 12px; border-radius: 12px; text-align: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); }
   #conn { display: flex; flex-direction: column; gap: 8px; }
   #connStatus { font-size: 14px; line-height: 1.35; }
   #connStatus b { font-weight: 600; }
@@ -315,7 +316,7 @@ const conn = $('conn'), btDot = $('bt');
 btDot.innerHTML = '<i></i>';
 btDot.onclick = togglePanel;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let firstState = true;
+let firstState = true, autoShown = false;
 window.onBt = st => {
   btDot.className = st.status === 'connected' ? 'ok' : st.status === 'connecting' ? 'wait' : '';
   let h = '';
@@ -337,17 +338,14 @@ window.onBt = st => {
       h = `<div id="connStatus">Starting Bluetooth keyboard…</div>`; break;
     default: { // ready
       const pcs = (st.paired || []).slice().sort((a, b) => b.pc - a.pc);
-      const fnd = (st.found || []).slice().sort((a, b) => (b.pc - a.pc) || (b.named - a.named));
-      if (st.pairing) h += `<div id="connStatus">Pairing… If a code shows up, tap <b>Pair</b> on the phone <b>and</b> on the computer.</div>`;
-      else h += `<div id="connStatus">${pcs.length ? 'Not connected. Tap your computer to connect.' : 'Connect to your computer'}</div>`;
+      const name = esc(st.phone || 'this phone');
+      if (st.pairing) h += `<div id="connStatus">Pairing… accept the request on the phone <b>and</b> the computer.</div>`;
+      else h += `<div id="connStatus">On your computer, open Bluetooth settings, choose <b>Add device</b> and pick:</div><div class="phonename">${name}</div>`;
+      h += pcs.length ? `<div class="steps" style="list-style:none;padding:0;margin-top:2px">Already paired:</div>` : '';
       h += pcs.map(d => `<div class="dev"><span>${esc(d.name)}</span><button data-addr="${esc(d.address)}">Connect</button></div>`).join('');
-      if (!pcs.length || st.scanning || fnd.length) {
-        h += `<div class="steps" style="list-style:none;padding:0">${st.scanning ? 'Searching… ' : ''}${fnd.length ? 'Tap your computer:' : ''}</div>`;
-        h += fnd.map(d => `<div class="dev"><span>${esc(d.name)}</span><button data-pair="${esc(d.address)}">Pair</button></div>`).join('');
-      }
-      h += btn(st.scanning ? 'Searching…' : (fnd.length || pcs.length ? 'Search again' : 'Find my computer'), 'scan', !pcs.length && !fnd.length);
-      if (!pcs.length && !st.scanning && !fnd.length) h += `<ol class="steps"><li>On the computer: turn Bluetooth on and open its Bluetooth settings page (keeps it visible).</li><li>Tap <b>Find my computer</b> here, then tap the computer in the list.</li><li>Accept the pairing on both. Done, just type.</li></ol>`;
-      h += `<button class="pbtn" data-fn="makeVisible" style="opacity:.7">Other way: let the computer find this phone</button>`;
+      h += btn('Make phone visible again', 'makeVisible', !pcs.length);
+      h += `<ol class="steps"><li>Allow the "visible" popup on the phone.</li><li>Pick <b>${name}</b> on the computer and accept the code on both.</li><li>It connects as a keyboard. Green dot = ready.</li></ol>`;
+      if (!autoShown && !pcs.length && native) { autoShown = true; setTimeout(() => native.makeVisible(), 700); }
     }
   }
   conn.innerHTML = h;
