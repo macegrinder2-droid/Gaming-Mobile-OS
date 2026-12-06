@@ -60,7 +60,8 @@ public class HidKeyboard {
         USAGE.put("Backquote", 0x35); USAGE.put("Comma", 0x36); USAGE.put("Period", 0x37);
         USAGE.put("Slash", 0x38); USAGE.put("CapsLock", 0x39);
         for (int f = 1; f <= 12; f++) USAGE.put("F" + f, 0x3A + f - 1);
-        USAGE.put("Delete", 0x4C);
+        USAGE.put("Insert", 0x49); USAGE.put("Home", 0x4A); USAGE.put("PageUp", 0x4B);
+        USAGE.put("Delete", 0x4C); USAGE.put("End", 0x4D); USAGE.put("PageDown", 0x4E);
         USAGE.put("ArrowRight", 0x4F); USAGE.put("ArrowLeft", 0x50);
         USAGE.put("ArrowDown", 0x51); USAGE.put("ArrowUp", 0x52);
         USAGE.put("ContextMenu", 0x65);
