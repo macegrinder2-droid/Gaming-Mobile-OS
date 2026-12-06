@@ -103,14 +103,20 @@ public class MainActivity extends Activity {
     // ---------- permissions ----------
 
     private boolean hasPermissions() {
-        if (Build.VERSION.SDK_INT < 31) return true;
+        if (Build.VERSION.SDK_INT < 31)
+            return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
         return checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
-                && checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE) == PackageManager.PERMISSION_GRANTED;
+                && checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE) == PackageManager.PERMISSION_GRANTED
+                && checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED;
     }
 
     private void askPermissions() {
         if (Build.VERSION.SDK_INT >= 31) {
-            requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE}, REQ_PERMS);
+            requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE,
+                    Manifest.permission.BLUETOOTH_SCAN}, REQ_PERMS);
+        } else {
+            // Android 10 and older need Location permission to search for Bluetooth devices.
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, REQ_PERMS);
         }
     }
 
@@ -143,6 +149,8 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void connect(String address) { hid.connect(address); }
         @JavascriptInterface public void disconnect() { hid.disconnect(); }
+        @JavascriptInterface public void scan() { hid.scan(); }
+        @JavascriptInterface public void pair(String address) { hid.pair(address); }
         @JavascriptInterface public void setHaptics(boolean on) { haptics = on; }
 
         @JavascriptInterface public void makeVisible() {

@@ -17,7 +17,9 @@ import android.content.SharedPreferences;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -81,6 +83,9 @@ public class HidKeyboard {
     private boolean proxyRequested;
     private boolean receiverOn;
     private String status = "starting";
+    private boolean scanning;
+    private String pairing = "";
+    private final List<BluetoothDevice> found = new ArrayList<>();
 
     private final Set<Integer> keys = new LinkedHashSet<>();
     private int mods = 0;
@@ -99,6 +104,9 @@ public class HidKeyboard {
         if (!receiverOn) {
             IntentFilter f = new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
             f.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
+            f.addAction(BluetoothDevice.ACTION_FOUND);
+            f.addAction(BluetoothAdapter.ACTION_DISCOVERY_STARTED);
+            f.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED);
             ctx.registerReceiver(receiver, f);
             receiverOn = true;
         }
@@ -121,6 +129,7 @@ public class HidKeyboard {
                 if (host != null) hid.disconnect(host);
                 hid.unregisterApp();
                 adapter.closeProfileProxy(BluetoothProfile.HID_DEVICE, hid);
+                if (adapter.isDiscovering()) adapter.cancelDiscovery();
             }
         } catch (Exception ignored) { }
         hid = null; host = null; registered = false; proxyRequested = false;
@@ -138,8 +147,38 @@ public class HidKeyboard {
                     }
                     emit();
                 }
+            } else if (BluetoothDevice.ACTION_FOUND.equals(i.getAction())) {
+                @SuppressWarnings("deprecation")
+                BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+                if (d != null) synchronized (HidKeyboard.this) {
+                    boolean have = false;
+                    for (BluetoothDevice x : found) if (x.getAddress().equals(d.getAddress())) have = true;
+                    if (!have && d.getBondState() != BluetoothDevice.BOND_BONDED) found.add(d);
+                }
+                emit();
+            } else if (BluetoothAdapter.ACTION_DISCOVERY_STARTED.equals(i.getAction())) {
+                synchronized (HidKeyboard.this) { scanning = true; }
+                emit();
+            } else if (BluetoothAdapter.ACTION_DISCOVERY_FINISHED.equals(i.getAction())) {
+                synchronized (HidKeyboard.this) { scanning = false; }
+                emit();
+            } else if (BluetoothDevice.ACTION_BOND_STATE_CHANGED.equals(i.getAction())) {
+                @SuppressWarnings("deprecation")
+                BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+                int bs = i.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1);
+                if (d != null && bs == BluetoothDevice.BOND_BONDED) {
+                    synchronized (HidKeyboard.this) {
+                        found.removeIf(x -> x.getAddress().equals(d.getAddress()));
+                        pairing = "";
+                    }
+                    // Paired: connect as a keyboard right away.
+                    connect(d.getAddress());
+                } else if (d != null && bs == BluetoothDevice.BOND_NONE) {
+                    synchronized (HidKeyboard.this) { pairing = ""; }
+                }
+                emit();
             } else {
-                emit(); // paired-device list changed
+                emit();
             }
         }
     };
@@ -250,6 +289,25 @@ public class HidKeyboard {
         hid.connect(adapter.getRemoteDevice(address));
     }
 
+    /** Phone looks for nearby computers; the user taps one to pair. */
+    public synchronized void scan() {
+        if (adapter == null || !adapter.isEnabled()) return;
+        found.clear();
+        if (adapter.isDiscovering()) adapter.cancelDiscovery();
+        scanning = adapter.startDiscovery();
+        emit();
+    }
+
+    public synchronized void pair(String address) {
+        if (adapter == null || !BluetoothAdapter.checkBluetoothAddress(address)) return;
+        BluetoothDevice d = adapter.getRemoteDevice(address);
+        if (adapter.isDiscovering()) adapter.cancelDiscovery();
+        if (d.getBondState() == BluetoothDevice.BOND_BONDED) { connect(address); return; }
+        pairing = address;
+        d.createBond();
+        emit();
+    }
+
     public synchronized void disconnect() {
         if (hid != null && host != null) hid.disconnect(host);
     }
@@ -275,6 +333,20 @@ public class HidKeyboard {
                 }
             }
             o.put("paired", arr);
+            o.put("scanning", scanning);
+            o.put("pairing", pairing);
+            JSONArray fa = new JSONArray();
+            for (BluetoothDevice d : found) {
+                JSONObject j = new JSONObject();
+                String n = d.getName();
+                j.put("name", n == null || n.isEmpty() ? d.getAddress() : n);
+                j.put("address", d.getAddress());
+                BluetoothClass bc = d.getBluetoothClass();
+                j.put("pc", bc != null && bc.getMajorDeviceClass() == BluetoothClass.Device.Major.COMPUTER);
+                j.put("named", n != null && !n.isEmpty());
+                fa.put(j);
+            }
+            o.put("found", fa);
             return o.toString();
         } catch (Exception e) {
             return "{\"status\":\"" + status + "\",\"paired\":[]}";
