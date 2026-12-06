@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass Keys</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05060a; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  #kb { --u: min(6.2vw, 15vh); --g: max(4px, .8vmin); position: fixed; inset: 0; display: flex; flex-direction: column; gap: var(--g); padding: var(--g); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  #glow { position: absolute; pointer-events: none; opacity: .55; z-index: 0; }
+  #tint { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; }
+  .row { position: relative; z-index: 1; display: flex; gap: var(--g); flex: 1 1 0; min-height: 0; }
+  .row.f { flex: .72 1 0; margin-bottom: var(--g); }
+  .sp { flex: var(--w) 1 0; }
+  .key { position: relative; flex: var(--w, 1) 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: max(6px, 1.3vmin); cursor: pointer;
+    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.015));
+    border: 1px solid rgba(255,255,255,.12);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 3px 0 rgba(0,0,0,.3);
+    color: rgba(255,255,255,.92); text-shadow: 0 1px 4px rgba(0,0,0,.6);
+    font-size: clamp(10px, calc(var(--u) * .34), 32px); font-weight: 500;
+    transition: transform .05s ease-out; will-change: transform; }
+  .key small { font-size: .72em; opacity: .55; }
+  .key.mod { font-size: clamp(9px, calc(var(--u) * .25), 22px); }
+  .key.down { transform: scale(.94); }
+  .key.on::after { content: ""; position: absolute; top: 14%; right: 12%; width: max(5px, .9vmin); height: max(5px, .9vmin); border-radius: 50%; background: #fff; box-shadow: 0 0 6px #fff; }
+
+  #bt { display: flex; align-items: center; justify-content: center; min-width: 0; cursor: pointer; }
+  #bt i { width: max(8px, 1.4vmin); height: max(8px, 1.4vmin); border-radius: 50%; background: #555; box-shadow: 0 0 0 rgba(0,0,0,0); transition: background .3s, box-shadow .3s; }
+  #bt.ok i { background: #2dff9a; box-shadow: 0 0 10px #2dff9a; }
+  #bt.wait i { background: #ffb400; box-shadow: 0 0 10px #ffb400; }
+  #conn { display: flex; flex-direction: column; gap: 8px; }
+  #connStatus { font-size: 14px; line-height: 1.35; }
+  #connStatus b { font-weight: 600; }
+  .pbtn { padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; font-size: 13px; cursor: pointer; text-align: left; }
+  .pbtn.main { background: var(--accent, #7a5cff); border-color: transparent; text-align: center; font-weight: 600; }
+  .dev { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.05); }
+  .dev span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dev button { flex: none; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff; font-size: 12px; cursor: pointer; }
+  .steps { margin: 0; padding-left: 18px; font-size: 12px; opacity: .75; line-height: 1.5; }
+  .check { display: flex; align-items: center; justify-content: space-between; }
+  #done { margin-top: 4px; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; font-size: 14px; cursor: pointer; }
+
+  #panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100vw - 24px)); padding: 16px; border-radius: 16px; background: #0f111a; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 20px 60px rgba(0,0,0,.6); z-index: 4; display: none; flex-direction: column; gap: 12px; font-size: 13px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  #panel.open { display: flex; }
+  #panel h3 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .5; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field span { opacity: .8; }
+  select, input[type=range] { width: 100%; }
+  select { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.2); border-radius: 9px; padding: 8px; font-size: 13px; }
+  select option { color: #000; }
+  input[type=range] { accent-color: var(--accent, #7a5cff); }
+  .swatches { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); cursor: pointer; padding: 0; }
+  .sw.sel { border-color: #fff; }
+  input[type=color] { width: 30px; height: 30px; border: none; background: none; padding: 0; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div id="panel">
+  <h3>Bluetooth</h3>
+  <div id="conn"><div id="connStatus">Bluetooth typing works in the Glass Keys Android app.</div></div>
+  <h3>Lighting</h3>
+  <label class="field"><span>Effect</span>
+    <select id="mode">
+      <option value="wave">Rainbow wave</option>
+      <option value="cycle">Color cycle</option>
+      <option value="static">Static</option>
+      <option value="breathe">Breathing</option>
+      <option value="reactive">Reactive (lights on press)</option>
+      <option value="ripple">Ripple</option>
+      <option value="off">Off</option>
+    </select>
+  </label>
+  <div class="field"><span>Color</span>
+    <div class="swatches" id="swatches"><input type="color" id="color" value="#7a5cff" title="Custom color"></div>
+  </div>
+  <label class="field"><span>Speed</span><input type="range" id="speed" min="1" max="100" value="40"></label>
+  <label class="field"><span>Brightness</span><input type="range" id="bright" min="0" max="100" value="85"></label>
+  <h3>Sound</h3>
+  <label class="field"><span>Switch</span>
+    <select id="profile">
+      <option value="creamy">Creamy</option>
+      <option value="silky">Silky linear</option>
+      <option value="thock">Deep thock</option>
+      <option value="mute">Mute</option>
+    </select>
+  </label>
+  <label class="field"><span>Volume</span><input type="range" id="vol" min="0" max="100" value="70"></label>
+  <label class="check" id="hapRow" hidden><span>Vibrate on key press</span><input type="checkbox" id="haptics" checked></label>
+  <button id="done">Done</button>
+</div>
+
+<div id="kb"><canvas id="glow"></canvas><canvas id="tint"></canvas></div>
+
+<script>
+const native = window.Android || null;
+// ---------- layout: [code, label, shiftLabel, width] ; ["_", w] = gap ----------
+const L = [
+  [["Escape","Esc"],["_",.5,"bt"],["F1","F1"],["F2","F2"],["F3","F3"],["F4","F4"],["_",.25],["F5","F5"],["F6","F6"],["F7","F7"],["F8","F8"],["_",.25],["F9","F9"],["F10","F10"],["F11","F11"],["F12","F12"],["Delete","Del"]],
+  [["Backquote","`","~"],["Digit1","1","!"],["Digit2","2","@"],["Digit3","3","#"],["Digit4","4","$"],["Digit5","5","%"],["Digit6","6","^"],["Digit7","7","&"],["Digit8","8","*"],["Digit9","9","("],["Digit0","0",")"],["Minus","-","_"],["Equal","=","+"],["Backspace","Backspace",null,2]],
+  [["Tab","Tab",null,1.5],["KeyQ","Q"],["KeyW","W"],["KeyE","E"],["KeyR","R"],["KeyT","T"],["KeyY","Y"],["KeyU","U"],["KeyI","I"],["KeyO","O"],["KeyP","P"],["BracketLeft","[","{"],["BracketRight","]","}"],["Backslash","\\","|",1.5]],
+  [["CapsLock","Caps",null,1.8],["KeyA","A"],["KeyS","S"],["KeyD","D"],["KeyF","F"],["KeyG","G"],["KeyH","H"],["KeyJ","J"],["KeyK","K"],["KeyL","L"],["Semicolon",";",":"],["Quote","'",'"'],["Enter","Enter",null,2.2]],
+  [["ShiftLeft","Shift",null,2.3],["KeyZ","Z"],["KeyX","X"],["KeyC","C"],["KeyV","V"],["KeyB","B"],["KeyN","N"],["KeyM","M"],["Comma",",","<"],["Period",".",">"],["Slash","/","?"],["ShiftRight","Shift",null,2.7]],
+  [["ControlLeft","Ctrl",null,1.25],["MetaLeft","Win",null,1.25],["AltLeft","Alt",null,1.25],["Space","",null,5.25],["AltRight","Alt",null,1],["Fn","Fn",null,1],["ArrowLeft","←"],["ArrowUp","↑"],["ArrowDown","↓"],["ArrowRight","→"]]
+];
+const kb = document.getElementById('kb');
+const keys = {}, list = [];
+L.forEach((r, ri) => {
+  const row = document.createElement('div'); row.className = 'row' + (ri === 0 ? ' f' : '');
+  r.forEach(([code, label, alt, w]) => {
+    if (code === '_') { const s = document.createElement('div'); s.className = 'sp'; s.style.setProperty('--w', label); if (alt) s.id = alt; row.appendChild(s); return; }
+    const k = document.createElement('div');
+    k.className = 'key' + (label.length > 1 ? ' mod' : '');
+    k.style.setProperty('--w', w || 1);
+    k.innerHTML = alt ? `<small>${alt.replace('<','&lt;').replace('>','&gt;')}</small><span>${label}</span>` : label;
+    k.dataset.code = code;
+    const o = { el: k, code, x: 0, y: 0, l: 0, t: 0, w: 0, h: 0, heat: 0, down: false, i: list.length };
+    keys[code] = o; list.push(o); row.appendChild(k);
+  });
+  kb.appendChild(row);
+});
+
+// ---------- canvases ----------
+const glow = document.getElementById('glow'), tint = document.getElementById('tint');
+const gx = glow.getContext('2d'), tx = tint.getContext('2d');
+const GS = 12;         // glow canvas is drawn tiny; stretching it up makes the soft glow for free
+let W = 0, H = 0, M = 0, R = 0, dpr = 1;
+function measure() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  const b = kb.getBoundingClientRect();
+  W = b.width; H = b.height; M = Math.round(W * .06);
+  list.forEach(o => {
+    const r = o.el.getBoundingClientRect();
+    o.l = r.left - b.left; o.t = r.top - b.top; o.w = r.width; o.h = r.height;
+    o.x = (o.l + o.w / 2) / W; o.y = (o.t + o.h / 2) / W;
+  });
+  R = parseFloat(getComputedStyle(list[0].el).borderTopLeftRadius) || 8;
+  tint.width = W * dpr; tint.height = H * dpr; tint.style.width = W + 'px'; tint.style.height = H + 'px';
+  glow.width = Math.ceil((W + 2 * M) / GS); glow.height = Math.ceil((H + 2 * M) / GS);
+  glow.style.left = -M + 'px'; glow.style.top = -M + 'px';
+  glow.style.width = (W + 2 * M) + 'px'; glow.style.height = (H + 2 * M) + 'px';
+  dirty = true;
+}
+let dirty = true;
+addEventListener('resize', () => { list.forEach(o => o.el.classList.remove('down')); measure(); });
+
+// ---------- settings ----------
+const $ = id => document.getElementById(id);
+const S = { mode: 'wave', color: '#7a5cff', speed: 40, bright: 85, profile: 'creamy', vol: 70 };
+try { Object.assign(S, JSON.parse(localStorage.getItem('glasskeys') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('glasskeys', JSON.stringify(S)); } catch (e) {} dirty = true; };
+['mode','speed','bright','profile','vol'].forEach(id => { $(id).value = S[id]; $(id).addEventListener('input', () => { S[id] = $(id).value; save(); if (id === 'vol' && master) master.gain.value = S.vol / 100; if (id === 'profile') play('KeyF'); }); });
+const PRESETS = ['#ff2a55','#ff8a00','#ffe14d','#2dff9a','#00d4ff','#3a6bff','#a24bff','#ff4fd8','#ffffff'];
+const sws = $('swatches');
+PRESETS.forEach(c => { const b = document.createElement('button'); b.className = 'sw'; b.style.background = c; b.dataset.c = c; b.onclick = () => setColor(c); sws.insertBefore(b, $('color')); });
+$('color').addEventListener('input', e => setColor(e.target.value));
+function setColor(c) { S.color = c; if (['wave','cycle','off'].includes(S.mode)) { S.mode = 'static'; $('mode').value = 'static'; } save(); markSw(); }
+function markSw() { sws.querySelectorAll('.sw').forEach(b => b.classList.toggle('sel', b.dataset.c === S.color)); $('color').value = S.color; document.documentElement.style.setProperty('--accent', S.color); }
+markSw();
+const panel = $('panel');
+const togglePanel = () => panel.classList.toggle('open');
+$('done').onclick = togglePanel;
+
+// ---------- color helpers ----------
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
+function hsl(h) { h = ((h % 360) + 360) % 360 / 60; const x = 1 - Math.abs(h % 2 - 1); const [r,g,b] = h < 1 ? [1,x,0] : h < 2 ? [x,1,0] : h < 3 ? [0,1,x] : h < 4 ? [0,x,1] : h < 5 ? [x,0,1] : [1,0,x]; return [r*255|0, g*255|0, b*255|0]; }
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
+
+// ---------- lighting loop (one canvas draw per frame, no DOM style changes) ----------
+const ripples = [];
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const t = now / 1000, sp = S.speed / 40, br = S.bright / 100;
+  for (let i = ripples.length - 1; i >= 0; i--) if (t - ripples[i].t > 2.5 / sp) ripples.splice(i, 1);
+  let active = S.mode === 'wave' || S.mode === 'cycle' || S.mode === 'breathe' || ripples.length > 0;
+  for (const o of list) if (o.heat > 0 || o.down) { active = true; break; }
+  if (!active && !dirty) return;   // nothing moving: skip the frame entirely
+  dirty = false;
+
+  const base = hex(S.color);
+  tx.setTransform(dpr, 0, 0, dpr, 0, 0); tx.clearRect(0, 0, W, H);
+  gx.setTransform(1 / GS, 0, 0, 1 / GS, M / GS, M / GS); gx.clearRect(-M, -M, W + 2 * M, H + 2 * M);
+  tx.lineWidth = 1.5;
+  const cyc = hsl(t * 40 * sp);
+  const breath = .12 + .88 * Math.pow(.5 + .5 * Math.sin(t * 1.6 * sp), 1.6);
+
+  for (const o of list) {
+    let c = base, a = 1;
+    switch (S.mode) {
+      case 'wave': c = hsl(o.x * 300 - o.y * 60 - t * 90 * sp); break;
+      case 'cycle': c = cyc; break;
+      case 'breathe': a = breath; break;
+      case 'reactive': a = .06 + o.heat; break;
+      case 'ripple': {
+        a = .05;
+        for (const r of ripples) {
+          const age = t - r.t, rad = age * .55 * sp, d = Math.hypot(o.x - r.x, o.y - r.y);
+          a += Math.max(0, 1 - Math.abs(d - rad) / .06) * Math.max(0, 1 - age * sp / 2.5);
+        }
+        break;
+      }
+      case 'off': a = 0; break;
+    }
+    if (o.down) a = Math.max(a, 1) * 1.25;
+    o.heat = Math.max(0, o.heat - dt * 1.4 * sp);
+    a = Math.min(1.25, a) * br;
+    if (a < .01) continue;
+    const rgb = c[0] + ',' + c[1] + ',' + c[2];
+    tx.fillStyle = `rgba(${rgb},${Math.min(.4, .2 * a)})`;
+    tx.strokeStyle = `rgba(${rgb},${Math.min(1, .2 + .7 * a)})`;
+    rr(tx, o.l + .75, o.t + .75, o.w - 1.5, o.h - 1.5, R); tx.fill(); tx.stroke();
+    gx.fillStyle = `rgba(${rgb},${Math.min(1, .75 * a)})`;
+    gx.fillRect(o.l - 2, o.t - 2, o.w + 4, o.h + 4);
+  }
+}
+
+// ---------- sound ----------
+let ctx, master, dry, wet, noiseBuf;
+function initAudio() {
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  master = ctx.createGain(); master.gain.value = S.vol / 100;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.ratio.value = 3; comp.attack.value = .002; comp.release.value = .12;
+  dry = ctx.createGain(); wet = ctx.createGain();
+  const verb = ctx.createConvolver();
+  const len = ctx.sampleRate * .28 | 0, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  verb.buffer = ir;
+  dry.connect(comp); dry.connect(verb); verb.connect(wet); wet.connect(comp); comp.connect(master); master.connect(ctx.destination);
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate * .2 | 0, ctx.sampleRate);
+  const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+}
+const PROFILES = {
+  creamy: { f: 165, drop: .55, dec: .11, nz: .55, nf: 1500, tick: .05, rev: .24, g: .95 },
+  silky:  { f: 240, drop: .75, dec: .075, nz: .35, nf: 2600, tick: .09, rev: .16, g: .8 },
+  thock:  { f: 110, drop: .5,  dec: .16, nz: .5,  nf: 900,  tick: .03, rev: .28, g: 1.05 }
+};
+function env(g, t, peak, a, d) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
+const BIG = new Set(['Enter','Backspace','ShiftLeft','ShiftRight','Tab','CapsLock','ControlLeft']);
+function play(code, up) {
+  initAudio();
+  const p = PROFILES[S.profile]; if (!p) return;
+  const t = ctx.currentTime;
+  const big = code === 'Space' ? 1 : BIG.has(code) ? .6 : 0;
+  const idx = keys[code] ? keys[code].i : 0;
+  const f = p.f * (1 + ((idx % 14) - 7) * .012 + (Math.random() - .5) * .04) * (1 - big * .22);
+  const v = (up ? .32 : 1) * p.g;
+  wet.gain.setValueAtTime(p.rev * (big ? 1.2 : 1), t);
+  const f0 = up ? f * 1.5 : f * 1.35;
+  const o = ctx.createOscillator(), og = ctx.createGain(), of = ctx.createBiquadFilter();
+  o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * p.drop, t + .06);
+  of.type = 'lowpass'; of.frequency.value = 900;
+  env(og, t, .75 * v, .004, (up ? .5 : 1) * p.dec * (1 + big * .8));
+  o.connect(of); of.connect(og); og.connect(dry); o.start(t); o.stop(t + .35);
+  const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+  o2.type = 'triangle'; o2.frequency.setValueAtTime(f0 * 2.01, t); o2.frequency.exponentialRampToValueAtTime(f0 * 2.01 * p.drop, t + .05);
+  env(g2, t, .12 * v, .003, .05);
+  o2.connect(g2); g2.connect(of); o2.start(t); o2.stop(t + .12);
+  const n = ctx.createBufferSource(), nf = ctx.createBiquadFilter(), ng = ctx.createGain();
+  n.buffer = noiseBuf; nf.type = 'lowpass'; nf.Q.value = .6;
+  nf.frequency.setValueAtTime(p.nf * (up ? 1.4 : 1), t); nf.frequency.exponentialRampToValueAtTime(p.nf * .35, t + .05);
+  env(ng, t, p.nz * v, .002, .035 + big * .02);
+  n.connect(nf); nf.connect(ng); ng.connect(dry); n.start(t, Math.random() * .1, .1);
+  const tf = ctx.createBiquadFilter(), tg = ctx.createGain();
+  tf.type = 'bandpass'; tf.frequency.value = 2200 + Math.random() * 400; tf.Q.value = 1.2;
+  env(tg, t + .004, p.tick * v, .001, .02);
+  n.connect(tf); tf.connect(tg); tg.connect(dry);
+}
+
+// ---------- key presses ----------
+let caps = false;
+function press(code) {
+  const o = keys[code]; if (!o || o.down) return;
+  o.down = true; o.el.classList.add('down'); o.heat = 1;
+  ripples.push({ x: o.x, y: o.y, t: performance.now() / 1000 });
+  if (native && code !== 'Fn') native.keyDown(code);
+  play(code, false);
+  if (code === 'CapsLock') { caps = !caps; o.el.classList.toggle('on', caps); }
+  if (code === 'Fn') togglePanel();
+}
+function release(code) {
+  const o = keys[code]; if (!o || !o.down) return;
+  o.down = false; o.el.classList.remove('down');
+  if (native && code !== 'Fn') native.keyUp(code);
+  play(code, true);
+}
+const releaseAll = () => { list.forEach(o => { o.down = false; o.el.classList.remove('down'); }); if (native) native.releaseAll(); };
+
+addEventListener('keydown', e => {
+  if (!keys[e.code] || e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  if (e.code !== 'F11' && e.code !== 'F12' && !e.metaKey) e.preventDefault();
+  if (!e.repeat) press(e.code);
+});
+addEventListener('keyup', e => { if (!keys[e.code]) return; release(e.code); if (e.code.startsWith('Meta')) releaseAll(); });
+addEventListener('blur', releaseAll);
+
+kb.addEventListener('pointerdown', e => {
+  const k = e.target.closest('.key'); if (!k) return;
+  e.preventDefault(); k.setPointerCapture?.(e.pointerId); press(k.dataset.code);
+});
+const up = e => { const k = e.target.closest('.key'); if (k) release(k.dataset.code); };
+kb.addEventListener('pointerup', up); kb.addEventListener('pointercancel', up); kb.addEventListener('lostpointercapture', up);
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, initAudio, { once: true }));
+
+// ---------- bluetooth (only inside the Android app) ----------
+const conn = $('conn'), btDot = $('bt');
+btDot.innerHTML = '<i></i>';
+btDot.onclick = togglePanel;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let firstState = true;
+window.onBt = st => {
+  btDot.className = st.status === 'connected' ? 'ok' : st.status === 'connecting' ? 'wait' : '';
+  let h = '';
+  const btn = (label, fn, main) => `<button class="pbtn${main ? ' main' : ''}" data-fn="${fn}">${label}</button>`;
+  switch (st.status) {
+    case 'connected':
+      h = `<div id="connStatus">Typing on <b>${esc(st.host)}</b></div>` + btn('Disconnect', 'disconnect'); break;
+    case 'connecting':
+      h = `<div id="connStatus">Connecting…</div>`; break;
+    case 'btoff':
+      h = `<div id="connStatus">Bluetooth is off.</div>` + btn('Turn on Bluetooth', 'enableBluetooth', 1); break;
+    case 'noperm':
+      h = `<div id="connStatus">Glass Keys needs the Nearby devices permission to act as a keyboard.</div>` + btn('Allow', 'askPermissions', 1) + btn('Open app settings', 'openAppSettings'); break;
+    case 'nobt':
+      h = `<div id="connStatus">This phone has no Bluetooth.</div>`; break;
+    case 'unsupported':
+      h = `<div id="connStatus">This phone doesn't let apps act as a Bluetooth keyboard (the maker turned off the HID profile).</div>`; break;
+    case 'starting':
+      h = `<div id="connStatus">Starting Bluetooth keyboard…</div>`; break;
+    default: { // ready
+      const pcs = (st.paired || []).slice().sort((a, b) => b.pc - a.pc);
+      h = `<div id="connStatus">Not connected. Pick a computer, or pair a new one.</div>`;
+      h += pcs.map(d => `<div class="dev"><span>${esc(d.name)}</span><button data-addr="${esc(d.address)}">Connect</button></div>`).join('');
+      h += btn('Pair a new computer', 'makeVisible', !pcs.length);
+      h += `<ol class="steps"><li>Tap "Pair a new computer" and allow.</li><li>On the computer open Bluetooth settings, Add device, and pick <b>${esc(st.phone || 'your phone')}</b>.</li><li>Accept the pairing on both. It connects as a keyboard.</li></ol>`;
+    }
+  }
+  conn.innerHTML = h;
+  if (firstState) { firstState = false; if (st.status !== 'connected' && !panel.classList.contains('open')) togglePanel(); }
+};
+conn.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !native) return;
+  if (b.dataset.addr) native.connect(b.dataset.addr);
+  else if (b.dataset.fn && native[b.dataset.fn]) native[b.dataset.fn]();
+});
+if (native) {
+  $('hapRow').hidden = false;
+  try { const h = localStorage.getItem('gk_haptics'); if (h === '0') { $('haptics').checked = false; native.setHaptics(false); } } catch (e) {}
+  $('haptics').onchange = e => { native.setHaptics(e.target.checked); try { localStorage.setItem('gk_haptics', e.target.checked ? '1' : '0'); } catch (x) {} };
+  try { window.onBt(JSON.parse(native.state())); } catch (e) {}
+}
+
+measure();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
