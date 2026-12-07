@@ -6,6 +6,9 @@ import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.AudioManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -24,6 +27,7 @@ public class MainActivity extends Activity {
 
     private static final int REQ_PERMS = 1;
     private WebView web;
+    private Vibrator vibrator;
     private HidKeyboard hid;
     private volatile boolean haptics = true;
     private boolean pageReady;
@@ -34,6 +38,8 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setVolumeControlStream(AudioManager.STREAM_MUSIC); // volume buttons control the key sounds
+        vibrator = getSystemService(Vibrator.class);
         getWindow().getAttributes().layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
 
@@ -136,11 +142,21 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void buzz() {
+        try {
+            if (Build.VERSION.SDK_INT >= 29 && vibrator != null && vibrator.hasVibrator()) {
+                vibrator.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK));
+            } else {
+                web.post(() -> web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP,
+                        HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING));
+            }
+        } catch (Exception ignored) { }
+    }
+
     private class Bridge {
         @JavascriptInterface public void keyDown(String code) {
             hid.keyDown(code);
-            if (haptics) web.post(() -> web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP,
-                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING));
+            if (haptics) buzz();
         }
         @JavascriptInterface public void keyUp(String code) { hid.keyUp(code); }
         @JavascriptInterface public void releaseAll() { hid.releaseAll(); }

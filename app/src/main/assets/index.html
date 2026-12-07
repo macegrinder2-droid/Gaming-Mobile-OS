@@ -6,45 +6,12 @@
 <title>Glass Keys</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; overflow: hidden; color: #fff; font-family: "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif; }
-  body { background: radial-gradient(120% 90% at 50% 110%, #161926 0%, #0a0b12 55%, #040509 100%); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #040509; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  #kb { position: fixed; inset: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #kb canvas { position: absolute; left: 0; top: 0; }
+  #glow { opacity: .7; }
 
-  /* ---------- keyboard plate ---------- */
-  #kb { --u: min(6.3vw, 15.5vh); --g: max(5px, 1.05vmin); --r: max(7px, 1.5vmin); position: fixed; inset: 0; display: flex; flex-direction: column; gap: var(--g); padding: calc(var(--g) * 1.2); user-select: none; -webkit-user-select: none; touch-action: none; }
-  #glow { position: absolute; pointer-events: none; opacity: .62; z-index: 0; }
-  #tint { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; }
-  .row { position: relative; z-index: 1; display: flex; gap: var(--g); flex: 1 1 0; min-height: 0; }
-  .row.f { flex: .7 1 0; margin-bottom: calc(var(--g) * .9); }
-  .sp { flex: var(--w) 1 0; min-width: 0; }
-
-  /* ---------- keycap: skirt + concave top surface ---------- */
-  .key { position: relative; flex: var(--w, 1) 1 0; min-width: 0; border-radius: var(--r); cursor: pointer;
-    background: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.025) 70%, rgba(0,0,0,.18) 100%);
-    border: 1px solid rgba(255,255,255,.11);
-    box-shadow: inset 0 calc(var(--g) * -.55) 0 rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.12), 0 calc(var(--g) * .5) calc(var(--g) * 1.1) rgba(0,0,0,.55);
-    transition: transform .045s ease-out; will-change: transform; }
-  .key::before { content: ""; position: absolute; left: 8%; right: 8%; top: 6%; bottom: 17%; border-radius: calc(var(--r) * .8);
-    background: linear-gradient(180deg, rgba(255,255,255,.17) 0%, rgba(255,255,255,.06) 45%, rgba(255,255,255,.035) 70%, rgba(255,255,255,.09) 100%);
-    border: 1px solid rgba(255,255,255,.15);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 calc(var(--g) * -.35) calc(var(--g) * .8) rgba(0,0,0,.22); }
-  .key .lg { position: absolute; left: 8%; right: 8%; top: 6%; bottom: 17%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2%;
-    font-size: clamp(11px, calc(var(--u) * .33), 34px); font-weight: 600; color: rgba(255,255,255,.95); text-shadow: 0 0 8px rgba(255,255,255,.25), 0 1px 3px rgba(0,0,0,.6); line-height: 1; }
-  .key .lg small { font-size: .62em; font-weight: 500; opacity: .5; }
-  .key.mod .lg { align-items: flex-start; justify-content: flex-end; padding: 0 0 9% 11%; font-size: clamp(9px, calc(var(--u) * .21), 21px); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
-  .key.fk .lg { font-size: clamp(9px, calc(var(--u) * .22), 20px); letter-spacing: .04em; }
-  .key em { position: absolute; right: 13%; bottom: 21%; font-style: normal; font-size: clamp(8px, calc(var(--u) * .17), 15px); font-weight: 600; color: rgba(255,255,255,.38); z-index: 1; }
-  .key.down { transform: translateY(calc(var(--g) * .35)) scale(.97); box-shadow: inset 0 calc(var(--g) * -.2) 0 rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.1), 0 1px calc(var(--g) * .3) rgba(0,0,0,.5); }
-  .key.on::after { content: ""; position: absolute; top: 13%; right: 14%; width: max(5px, .85vmin); height: max(5px, .85vmin); border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; z-index: 2; }
-  .key.space .lg { opacity: 0; }
-
-  /* ---------- bluetooth dot ---------- */
-  #bt { display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  #bt i { width: max(8px, 1.4vmin); height: max(8px, 1.4vmin); border-radius: 50%; background: #3a3d48; transition: background .3s, box-shadow .3s; }
-  #bt.ok i { background: #2dff9a; box-shadow: 0 0 12px #2dff9a; }
-  #bt.wait i { background: #ffb400; box-shadow: 0 0 12px #ffb400; }
-
-  /* ---------- settings panel ---------- */
   #panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(350px, calc(100vw - 24px)); padding: 18px; border-radius: 18px; background: #0f111a; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 24px 70px rgba(0,0,0,.7); z-index: 4; display: none; flex-direction: column; gap: 12px; font-size: 13px; max-height: calc(100vh - 24px); overflow-y: auto; }
   #panel.open { display: flex; }
   #panel h3 { margin: 4px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .45; }
@@ -94,7 +61,7 @@
     <div class="swatches" id="swatches"><input type="color" id="color" value="#7a5cff" title="Custom color"></div>
   </div>
   <label class="field"><span>Speed</span><input type="range" id="speed" min="1" max="100" value="40"></label>
-  <label class="field"><span>Brightness</span><input type="range" id="bright" min="0" max="100" value="85"></label>
+  <label class="field"><span>Brightness</span><input type="range" id="bright" min="0" max="100" value="90"></label>
   <h3>Sound</h3>
   <label class="field"><span>Switch</span>
     <select id="profile">
@@ -112,77 +79,181 @@
       <option value="off">Off</option>
     </select>
   </label>
-  <p class="note">8D needs headphones or earbuds.</p>
-  <label class="field"><span>Volume</span><input type="range" id="vol" min="0" max="100" value="75"></label>
+  <p class="note">8D needs headphones or earbuds. If it's still quiet, turn up the phone's media volume.</p>
+  <label class="field"><span>Volume</span><input type="range" id="vol" min="0" max="100" value="85"></label>
   <label class="check" id="hapRow" hidden><span>Vibrate on key press</span><input type="checkbox" id="haptics" checked></label>
   <h3>Keys</h3>
   <p class="note" style="margin:0">Hold <b>Fn</b> + I J K L for arrows, Fn + U / O for Home / End, Fn + Backspace for Delete. Tap Fn alone to open this menu.</p>
   <button id="done">Done</button>
 </div>
 
-<div id="kb"><canvas id="glow"></canvas><canvas id="tint"></canvas></div>
+<div id="kb"><canvas id="plate"></canvas><canvas id="glow"></canvas><canvas id="main"></canvas></div>
 
 <script>
 const native = window.Android || null;
 
-// ---------- 60% layout + F row: [code, label, shiftLabel, width, fnLegend] ; ["_", w, id] = gap ----------
+// ---------- 60% layout + F row. Every row is exactly 15 units, so columns line up. ----------
+// [code, label, shiftLabel, widthUnits, fnLegend] ; ["_", w, id] = empty space
 const L = [
   [["Escape","Esc"],["_",1,"bt"],["F1","F1"],["F2","F2"],["F3","F3"],["F4","F4"],["_",.5],["F5","F5"],["F6","F6"],["F7","F7"],["F8","F8"],["_",.5],["F9","F9"],["F10","F10"],["F11","F11"],["F12","F12"]],
-  [["Backquote","`","~"],["Digit1","1","!"],["Digit2","2","@"],["Digit3","3","#"],["Digit4","4","$"],["Digit5","5","%"],["Digit6","6","^"],["Digit7","7","&"],["Digit8","8","*"],["Digit9","9","("],["Digit0","0",")"],["Minus","-","_"],["Equal","=","+"],["Backspace","Bksp",null,2,"Del"]],
+  [["Backquote","`","~"],["Digit1","1","!"],["Digit2","2","@"],["Digit3","3","#"],["Digit4","4","$"],["Digit5","5","%"],["Digit6","6","^"],["Digit7","7","&"],["Digit8","8","*"],["Digit9","9","("],["Digit0","0",")"],["Minus","-","_"],["Equal","=","+"],["Backspace","Backspace",null,2,"Del"]],
   [["Tab","Tab",null,1.5],["KeyQ","Q"],["KeyW","W"],["KeyE","E"],["KeyR","R"],["KeyT","T"],["KeyY","Y"],["KeyU","U",null,1,"Home"],["KeyI","I",null,1,"↑"],["KeyO","O",null,1,"End"],["KeyP","P"],["BracketLeft","[","{"],["BracketRight","]","}"],["Backslash","\\","|",1.5]],
   [["CapsLock","Caps",null,1.75],["KeyA","A"],["KeyS","S"],["KeyD","D"],["KeyF","F"],["KeyG","G"],["KeyH","H"],["KeyJ","J",null,1,"←"],["KeyK","K",null,1,"↓"],["KeyL","L",null,1,"→"],["Semicolon",";",":"],["Quote","'",'"'],["Enter","Enter",null,2.25]],
   [["ShiftLeft","Shift",null,2.25],["KeyZ","Z"],["KeyX","X"],["KeyC","C"],["KeyV","V"],["KeyB","B"],["KeyN","N"],["KeyM","M"],["Comma",",","<"],["Period",".",">"],["Slash","/","?"],["ShiftRight","Shift",null,2.75]],
   [["ControlLeft","Ctrl",null,1.25],["MetaLeft","Win",null,1.25],["AltLeft","Alt",null,1.25],["Space","",null,6.25],["AltRight","Alt",null,1.25],["Fn","Fn",null,1.25],["ContextMenu","Menu",null,1.25],["ControlRight","Ctrl",null,1.25]]
 ];
-// Fn layer (60% boards have no arrow cluster)
 const FN = { KeyI: 'ArrowUp', KeyJ: 'ArrowLeft', KeyK: 'ArrowDown', KeyL: 'ArrowRight', KeyU: 'Home', KeyO: 'End', Backspace: 'Delete' };
+const ROWH = [.78, 1, 1, 1, 1, 1];   // F row is a bit shorter
+const FGAP = .2;                      // extra space under the F row
 
-const kb = document.getElementById('kb');
 const keys = {}, list = [];
-const H_ = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+let btSlot = null;
 L.forEach((r, ri) => {
-  const row = document.createElement('div'); row.className = 'row' + (ri === 0 ? ' f' : '');
+  let col = 0;
   r.forEach(([code, label, alt, w, fnl]) => {
-    if (code === '_') { const s = document.createElement('div'); s.className = 'sp'; s.style.setProperty('--w', label); if (alt) s.id = alt; row.appendChild(s); return; }
-    const k = document.createElement('div');
-    const isF = ri === 0;
-    k.className = 'key' + (label.length > 1 && !isF ? ' mod' : '') + (isF ? ' fk' : '') + (code === 'Space' ? ' space' : '');
-    k.style.setProperty('--w', w || 1);
-    k.innerHTML = `<div class="lg">${alt ? `<small>${H_(alt)}</small>` : ''}<span>${H_(label)}</span></div>${fnl ? `<em>${fnl}</em>` : ''}`;
-    k.dataset.code = code;
-    const o = { el: k, code, x: 0, y: 0, l: 0, t: 0, w: 0, h: 0, heat: 0, down: false, sent: null, i: list.length };
-    keys[code] = o; list.push(o); row.appendChild(k);
+    if (code === '_') { if (alt === 'bt') btSlot = { row: ri, col, w: label }; col += label; return; }
+    const k = { code, label, alt, w: w || 1, fnl, row: ri, col, down: false, d: 0, v: 0, heat: 0, sent: null, i: list.length, c: [255,255,255], a: 0 };
+    keys[code] = k; list.push(k); col += k.w;
   });
-  kb.appendChild(row);
 });
 
 // ---------- canvases ----------
-const glow = document.getElementById('glow'), tint = document.getElementById('tint');
-const gx = glow.getContext('2d'), tx = tint.getContext('2d');
-const GS = 12;         // glow canvas is drawn tiny; stretching it up makes the soft glow for free
-let W = 0, H = 0, M = 0, R = 0, dpr = 1;
+const kbEl = document.getElementById('kb');
+const plate = document.getElementById('plate'), glow = document.getElementById('glow'), main = document.getElementById('main');
+const pc = plate.getContext('2d'), gx = glow.getContext('2d'), mx = main.getContext('2d');
+const caps = document.createElement('canvas'), cc = caps.getContext('2d');
+const GS = 10;
+let W = 0, H = 0, dpr = 1, U = 0, G = 0, PAD = 0, btRect = null, dirty = true;
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
+
 function measure() {
-  dpr = Math.min(2, window.devicePixelRatio || 1);
-  const b = kb.getBoundingClientRect();
-  W = b.width; H = b.height; M = Math.round(W * .05);
-  list.forEach(o => {
-    const r = o.el.getBoundingClientRect();
-    o.l = r.left - b.left; o.t = r.top - b.top; o.w = r.width; o.h = r.height;
-    o.x = (o.l + o.w / 2) / W; o.y = (o.t + o.h / 2) / H;
-  });
-  R = parseFloat(getComputedStyle(list[0].el).borderTopLeftRadius) || 8;
-  tint.width = W * dpr; tint.height = H * dpr; tint.style.width = W + 'px'; tint.style.height = H + 'px';
-  glow.width = Math.ceil((W + 2 * M) / GS); glow.height = Math.ceil((H + 2 * M) / GS);
-  glow.style.left = -M + 'px'; glow.style.top = -M + 'px';
-  glow.style.width = (W + 2 * M) + 'px'; glow.style.height = (H + 2 * M) + 'px';
-  dirty = true;
+  W = innerWidth; H = innerHeight; dpr = Math.min(2.5, devicePixelRatio || 1);
+  for (const cv of [plate, main, caps]) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+  glow.width = Math.ceil(W / GS); glow.height = Math.ceil(H / GS); glow.style.width = W + 'px'; glow.style.height = H + 'px';
+
+  PAD = Math.max(10, Math.min(W, H) * .028);
+  U = (W - PAD * 2) / 15;                         // one key unit, gap included
+  G = Math.max(4, U * .085);                      // the visible gap between keys
+  const unitsH = ROWH.reduce((a, b) => a + b, 0) + FGAP;
+  const RH = (H - PAD * 2) / unitsH;
+  const rowY = []; let y = PAD;
+  ROWH.forEach((f, i) => { rowY.push(y); y += RH * f + (i === 0 ? RH * FGAP : 0); });
+  for (const k of list) {
+    k.x = PAD + k.col * U + G / 2; k.y = rowY[k.row] + G / 2;
+    k.ww = k.w * U - G; k.hh = RH * ROWH[k.row] - G;
+    k.cx = k.x + k.ww / 2; k.cy = k.y + k.hh / 2;
+    k.nx = k.cx / W; k.ny = k.cy / H;
+    k.r = Math.min(k.ww, k.hh) * .17;
+  }
+  btRect = btSlot ? { x: PAD + btSlot.col * U, y: rowY[0], w: btSlot.w * U, h: RH * ROWH[0] } : null;
+  drawPlate(); buildCaps(); dirty = true;
 }
-let dirty = true;
-addEventListener('resize', () => { releaseAll(); measure(); });
+
+// ---------- static: case, plate, key shadows ----------
+function drawPlate() {
+  const c = pc; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  let g = c.createRadialGradient(W / 2, H * 1.1, 0, W / 2, H * 1.1, Math.max(W, H));
+  g.addColorStop(0, '#1b1e2b'); g.addColorStop(.6, '#0b0c13'); g.addColorStop(1, '#040509');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // case
+  const ci = PAD * .32, cr = PAD * 1.1;
+  g = c.createLinearGradient(0, ci, 0, H - ci);
+  g.addColorStop(0, '#1d2030'); g.addColorStop(1, '#0c0e15');
+  rr(c, ci, ci, W - ci * 2, H - ci * 2, cr); c.fillStyle = g; c.fill();
+  c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.09)'; c.stroke();
+  // brushed metal texture
+  c.save(); rr(c, ci, ci, W - ci * 2, H - ci * 2, cr); c.clip();
+  for (let yy = ci; yy < H - ci; yy += 1.5) { c.fillStyle = `rgba(255,255,255,${(Math.random() * .025).toFixed(3)})`; c.fillRect(ci, yy, W, .75); }
+  c.restore();
+  // top edge highlight
+  c.strokeStyle = 'rgba(255,255,255,.14)'; c.beginPath(); c.moveTo(ci + cr, ci + .5); c.lineTo(W - ci - cr, ci + .5); c.stroke();
+  // plate well (where the keys sit)
+  const pi = PAD * .78;
+  rr(c, pi, pi, W - pi * 2, H - pi * 2, PAD * .6); c.fillStyle = '#07080c'; c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 2; c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 1; rr(c, pi - 1, pi - 1, W - pi * 2 + 2, H - pi * 2 + 2, PAD * .6 + 1); c.stroke();
+  // soft shadows under each key (they stay put while the cap moves down, which reads as depth)
+  c.save();
+  c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = G * 1.8; c.shadowOffsetY = G * .7;
+  c.fillStyle = '#07080c';
+  for (const k of list) { rr(c, k.x + 1, k.y + 1, k.ww - 2, k.hh - 2, k.r); c.fill(); }
+  c.restore();
+}
+
+// ---------- keycap sprites: translucent smoky caps with see-through (shine-through) legends ----------
+function legend(c, k, mode) {
+  // mode 'cut' punches the legend out so the LED shows through, 'ink' paints a faint white layer on top
+  const tw = k.tw, th = k.th, tx = k.tx, ty = k.ty;
+  c.fillStyle = mode === 'cut' ? '#000' : 'rgba(255,255,255,.34)';
+  const fit = (txt, fs, max, weight) => { c.font = `${weight} ${fs}px ${FONT}`; const m = c.measureText(txt).width; if (m > max) { fs *= max / m; c.font = `${weight} ${fs}px ${FONT}`; } return fs; };
+  if (k.code === 'Space') return;
+  if (k.row === 0) {
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    fit(k.label, th * .34, tw * .8, 700); c.fillText(k.label, tx + tw / 2, ty + th / 2);
+  } else if (k.label.length > 1) {
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    fit(k.label.toUpperCase(), Math.min(th * .22, U * .2), tw * .8, 700);
+    c.fillText(k.label.toUpperCase(), tx + tw * .1, ty + th * .84);
+  } else if (k.alt) {
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    fit(k.label, th * .36, tw * .7, 700); c.fillText(k.label, tx + tw / 2, ty + th * .64);
+    fit(k.alt, th * .25, tw * .7, 600); c.fillText(k.alt, tx + tw / 2, ty + th * .3);
+  } else {
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    fit(k.label, Math.min(th * .44, tw * .55), tw * .8, 700); c.fillText(k.label, tx + tw / 2, ty + th / 2 + th * .02);
+  }
+  if (k.fnl) {
+    c.textAlign = 'right'; c.textBaseline = 'alphabetic';
+    if (mode === 'ink') c.fillStyle = 'rgba(255,255,255,.2)';
+    fit(k.fnl, th * .17, tw * .45, 600); c.fillText(k.fnl, tx + tw * .93, ty + th * .93);
+  }
+}
+function drawCap(c, k) {
+  const { x, y, ww: w, hh: h, r } = k;
+  // skirt
+  let g = c.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, 'rgba(66,72,94,.84)'); g.addColorStop(.55, 'rgba(32,36,50,.88)'); g.addColorStop(1, 'rgba(14,16,24,.94)');
+  rr(c, x, y, w, h, r); c.fillStyle = g; c.fill();
+  c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.09)'; rr(c, x + .5, y + .5, w - 1, h - 1, r); c.stroke();
+  // side walls: subtle left/right shading
+  g = c.createLinearGradient(x, 0, x + w, 0);
+  g.addColorStop(0, 'rgba(255,255,255,.05)'); g.addColorStop(.12, 'rgba(255,255,255,0)'); g.addColorStop(.88, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.18)');
+  rr(c, x, y, w, h, r); c.fillStyle = g; c.fill();
+  // top surface (dished)
+  const ix = Math.min(w, h) * .1, it = h * .055, ib = h * .17;
+  k.tx = x + ix; k.ty = y + it; k.tw = w - ix * 2; k.th = h - it - ib;
+  const tr = r * .8;
+  g = c.createLinearGradient(0, k.ty, 0, k.ty + k.th);
+  g.addColorStop(0, 'rgba(104,112,140,.82)'); g.addColorStop(.45, 'rgba(58,64,84,.84)'); g.addColorStop(1, 'rgba(72,79,102,.86)');
+  rr(c, k.tx, k.ty, k.tw, k.th, tr); c.fillStyle = g; c.fill();
+  // dish: darker ring toward the edges
+  const rg = c.createRadialGradient(k.tx + k.tw / 2, k.ty + k.th * .55, 0, k.tx + k.tw / 2, k.ty + k.th * .55, Math.max(k.tw, k.th) * .75);
+  rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,.22)');
+  c.fillStyle = rg; rr(c, k.tx, k.ty, k.tw, k.th, tr); c.fill();
+  // gloss
+  c.save(); rr(c, k.tx, k.ty, k.tw, k.th, tr); c.clip();
+  g = c.createLinearGradient(0, k.ty, 0, k.ty + k.th * .5);
+  g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(k.tx, k.ty, k.tw, k.th * .5);
+  c.restore();
+  c.strokeStyle = 'rgba(255,255,255,.2)'; rr(c, k.tx + .5, k.ty + .5, k.tw - 1, k.th - 1, tr); c.stroke();
+  // bottom lip catch-light
+  c.strokeStyle = 'rgba(255,255,255,.05)'; c.beginPath(); c.moveTo(x + r, y + h - 1.5); c.lineTo(x + w - r, y + h - 1.5); c.stroke();
+  // legends
+  c.save(); c.globalCompositeOperation = 'destination-out'; legend(c, k, 'cut'); c.restore();
+  legend(c, k, 'ink');
+  k.lx = k.tx + k.tw / 2; k.ly = k.ty + k.th / 2;
+  if (k.label.length > 1 && k.row > 0) { k.lx = k.tx + k.tw * .3; k.ly = k.ty + k.th * .75; }
+}
+function buildCaps() {
+  cc.setTransform(dpr, 0, 0, dpr, 0, 0); cc.clearRect(0, 0, W, H);
+  for (const k of list) drawCap(cc, k);
+}
 
 // ---------- settings ----------
 const $ = id => document.getElementById(id);
-const S = { mode: 'wave', color: '#7a5cff', speed: 40, bright: 85, profile: 'creamy', vol: 75, d8: 'orbit' };
+const S = { mode: 'wave', color: '#7a5cff', speed: 40, bright: 90, profile: 'creamy', vol: 85, d8: 'orbit' };
 try { Object.assign(S, JSON.parse(localStorage.getItem('glasskeys') || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem('glasskeys', JSON.stringify(S)); } catch (e) {} dirty = true; };
 ['mode','speed','bright','profile','vol','d8'].forEach(id => {
@@ -190,7 +261,7 @@ const save = () => { try { localStorage.setItem('glasskeys', JSON.stringify(S));
   if ($(id).value !== String(S[id])) S[id] = $(id).value;
   $(id).addEventListener('input', () => {
     S[id] = $(id).value; save();
-    if (id === 'vol' && master) master.gain.value = S.vol / 100;
+    if (id === 'vol' && master) master.gain.value = volGain();
     if (id === 'profile' || id === 'd8') demo();
   });
 });
@@ -208,103 +279,151 @@ $('done').onclick = togglePanel;
 // ---------- color helpers ----------
 const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
 function hsl(h) { h = ((h % 360) + 360) % 360 / 60; const x = 1 - Math.abs(h % 2 - 1); const [r,g,b] = h < 1 ? [1,x,0] : h < 2 ? [x,1,0] : h < 3 ? [0,1,x] : h < 4 ? [0,x,1] : h < 5 ? [x,0,1] : [1,0,x]; return [r*255|0, g*255|0, b*255|0]; }
-const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
 
-// ---------- lighting loop (one canvas draw per frame, no DOM style changes) ----------
-const ripples = [];
-let last = performance.now();
+// ---------- render loop ----------
+const rings = [];
+let last = performance.now(), btState = '', caps_ = false;
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const dt = Math.min(.033, (now - last) / 1000); last = now;
   const t = now / 1000, sp = S.speed / 40, br = S.bright / 100;
-  for (let i = ripples.length - 1; i >= 0; i--) if (t - ripples[i].t > 2.5 / sp) ripples.splice(i, 1);
-  let active = S.mode === 'wave' || S.mode === 'cycle' || S.mode === 'breathe' || ripples.length > 0;
-  for (const o of list) if (o.heat > 0 || o.down) { active = true; break; }
-  if (!active && !dirty) return;   // nothing moving: skip the frame entirely
+
+  // springy key travel: fast down, slight bounce on the way up
+  let moving = false;
+  for (const k of list) {
+    const target = k.down ? 1 : 0;
+    for (let s = 0; s < 2; s++) {
+      const h = dt / 2, stiff = k.down ? 2600 : 900, damp = k.down ? 70 : 24;
+      k.v += ((target - k.d) * stiff - k.v * damp) * h; k.d += k.v * h;
+    }
+    if (Math.abs(k.v) > .002 || Math.abs(target - k.d) > .002) moving = true; else { k.d = target; k.v = 0; }
+    if (k.heat > 0) { k.heat = Math.max(0, k.heat - dt * 1.6); moving = true; }
+  }
+  for (let i = rings.length - 1; i >= 0; i--) if (t - rings[i].t > 1.1) rings.splice(i, 1);
+  const animated = S.mode === 'wave' || S.mode === 'cycle' || S.mode === 'breathe' || S.mode === 'ripple' && rings.length;
+  if (!animated && !moving && !rings.length && !dirty) return;
   dirty = false;
 
+  // ---- colors ----
   const base = hex(S.color), asp = H / W;
-  tx.setTransform(dpr, 0, 0, dpr, 0, 0); tx.clearRect(0, 0, W, H);
-  gx.setTransform(1 / GS, 0, 0, 1 / GS, M / GS, M / GS); gx.clearRect(-M, -M, W + 2 * M, H + 2 * M);
-  tx.lineWidth = 1.5;
-  const cyc = hsl(t * 40 * sp);
-  const breath = .12 + .88 * Math.pow(.5 + .5 * Math.sin(t * 1.6 * sp), 1.6);
-
-  for (const o of list) {
+  const cyc = hsl(t * 40 * sp), breath = .15 + .85 * Math.pow(.5 + .5 * Math.sin(t * 1.6 * sp), 1.6);
+  for (const k of list) {
     let c = base, a = 1;
     switch (S.mode) {
-      case 'wave': c = hsl(o.x * 300 - o.y * asp * 60 - t * 90 * sp); break;
+      case 'wave': c = hsl(k.nx * 300 - k.ny * asp * 60 - t * 90 * sp); break;
       case 'cycle': c = cyc; break;
       case 'breathe': a = breath; break;
-      case 'reactive': a = .06 + o.heat; break;
+      case 'reactive': a = .05 + k.heat; break;
       case 'ripple': {
         a = .05;
-        for (const r of ripples) {
-          const age = t - r.t, rad = age * .55 * sp, d = Math.hypot(o.x - r.x, (o.y - r.y) * asp);
-          a += Math.max(0, 1 - Math.abs(d - rad) / .06) * Math.max(0, 1 - age * sp / 2.5);
+        for (const r of rings) {
+          const age = t - r.t, rad = age * .6 * sp, d = Math.hypot(k.nx - r.nx, (k.ny - r.ny) * asp);
+          a += Math.max(0, 1 - Math.abs(d - rad) / .06) * Math.max(0, 1 - age / 1.1);
         }
         break;
       }
       case 'off': a = 0; break;
     }
-    if (o.down) a = Math.max(a, 1) * 1.3;
-    o.heat = Math.max(0, o.heat - dt * 1.4 * sp);
-    a = Math.min(1.3, a) * br;
-    if (a < .01) continue;
-    const rgb = c[0] + ',' + c[1] + ',' + c[2];
-    // light shining through the translucent cap
-    tx.fillStyle = `rgba(${rgb},${Math.min(.34, .16 * a)})`;
-    tx.strokeStyle = `rgba(${rgb},${Math.min(1, .25 + .7 * a)})`;
-    rr(tx, o.l + .75, o.t + .75, o.w - 1.5, o.h - 1.5, R); tx.fill(); tx.stroke();
-    // LED hotspot under the legend
-    const cx = o.l + o.w / 2, cy = o.t + o.h * .4, rad = Math.min(o.w, o.h) * .55;
-    const gr = tx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-    gr.addColorStop(0, `rgba(${rgb},${Math.min(.55, .3 * a)})`);
-    gr.addColorStop(1, `rgba(${rgb},0)`);
-    tx.fillStyle = gr; tx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
-    // underglow spilling into the gaps
-    gx.fillStyle = `rgba(${rgb},${Math.min(1, .8 * a)})`;
-    gx.fillRect(o.l - 3, o.t - 3, o.w + 6, o.h + 6);
+    a = Math.min(1.4, a + k.heat * .5 + k.d * .3) * br;
+    k.c = c; k.a = a;
   }
+
+  // ---- underglow (low-res, stretched = free blur) ----
+  gx.setTransform(1 / GS, 0, 0, 1 / GS, 0, 0); gx.clearRect(0, 0, W, H);
+  for (const k of list) {
+    if (k.a < .01) continue;
+    const e = G * (.6 + k.heat * 2.5);
+    gx.fillStyle = `rgba(${k.c[0]},${k.c[1]},${k.c[2]},${Math.min(1, .85 * k.a)})`;
+    gx.fillRect(k.x - e, k.y - e, k.ww + e * 2, k.hh + e * 2);
+  }
+
+  // ---- main: LEDs, rings, caps, flash ----
+  const c = mx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  for (const k of list) {
+    if (k.a < .01) continue;
+    const rgb = k.c[0] + ',' + k.c[1] + ',' + k.c[2];
+    rr(c, k.x, k.y, k.ww, k.hh, k.r); c.fillStyle = `rgba(${rgb},${Math.min(1, .75 * k.a)})`; c.fill();
+    const rad = Math.max(k.tw, k.th) * .7;
+    const g = c.createRadialGradient(k.lx, k.ly, 0, k.lx, k.ly, rad);
+    g.addColorStop(0, `rgba(${rgb},${Math.min(1, k.a)})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    c.fillStyle = g; c.fillRect(k.lx - rad, k.ly - rad, rad * 2, rad * 2);
+  }
+  // press rings spread through the gaps
+  for (const r of rings) {
+    const age = t - r.t, f = 1 - age / 1.1, rad = U * .4 + age * U * 4;
+    c.lineWidth = G * .9 * f + .5;
+    c.strokeStyle = `rgba(${r.c[0]},${r.c[1]},${r.c[2]},${(f * f * .9 * Math.max(.35, br)).toFixed(3)})`;
+    c.beginPath(); c.arc(r.x, r.y, rad, 0, Math.PI * 2); c.stroke();
+  }
+  // caps (moved down + slightly squashed by their spring)
+  for (const k of list) {
+    const travel = k.d * k.hh * .085, s = 1 - k.d * .03;
+    const sx = (k.x - 1) * dpr, sy = (k.y - 1) * dpr, sw = (k.ww + 2) * dpr, sh = (k.hh + 2) * dpr;
+    const dw = (k.ww + 2) * s, dh = (k.hh + 2) * s;
+    c.drawImage(caps, sx, sy, sw, sh, k.cx - dw / 2, k.cy - dh / 2 + travel, dw, dh);
+  }
+  // light flash on the cap you hit
+  c.globalCompositeOperation = 'lighter';
+  for (const k of list) {
+    if (k.heat < .02 || k.a < .01) continue;
+    const rad = Math.max(k.ww, k.hh) * .75, cy = k.cy + k.d * k.hh * .085;
+    const g = c.createRadialGradient(k.cx, cy, 0, k.cx, cy, rad);
+    g.addColorStop(0, `rgba(${k.c[0]},${k.c[1]},${k.c[2]},${(k.heat * .45 * Math.max(.4, br)).toFixed(3)})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(k.cx - rad, cy - rad, rad * 2, rad * 2);
+  }
+  c.globalCompositeOperation = 'source-over';
+  // caps lock light + bluetooth dot
+  if (caps_) { const k = keys.CapsLock, cy = k.y + k.hh * .2 + k.d * k.hh * .085; dot(c, k.x + k.ww * .86, cy, Math.max(2.5, k.hh * .045), '#ffffff'); }
+  if (btRect) dot(c, btRect.x + btRect.w / 2, btRect.y + btRect.h / 2, Math.max(4, btRect.h * .11), btState === 'connected' ? '#2dff9a' : btState === 'connecting' ? '#ffb400' : '#3a3d48', btState === 'connected' || btState === 'connecting');
+}
+function dot(c, x, y, r, col, lit = true) {
+  c.save(); if (lit) { c.shadowColor = col; c.shadowBlur = r * 3; }
+  c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.restore();
 }
 
-// ---------- sound: deep creamy switches + 8D (HRTF) positioning ----------
+// ---------- sound: deep creamy switches, loud on phone speakers, 8D (HRTF) positioning ----------
 let ctx, master, bus, revSend, noiseBuf;
+const volGain = () => Math.pow(S.vol / 100, 1.3) * 3.2;   // max drives hard into the limiter
 function initAudio() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
   ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
-  master = ctx.createGain(); master.gain.value = S.vol / 100;
-  // warm EQ: more low end, softer highs
-  const low = ctx.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 160; low.gain.value = 6;
-  const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 2400; mid.Q.value = .9; mid.gain.value = -4;
-  const high = ctx.createBiquadFilter(); high.type = 'highshelf'; high.frequency.value = 4500; high.gain.value = -9;
+  bus = ctx.createGain(); bus.gain.value = 1;
+  // gentle saturation: adds harmonics so the deep thump is heard even on small phone speakers
+  const shaper = ctx.createWaveShaper(), n = 2048, curve = new Float32Array(n), drive = 2.4;
+  for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; curve[i] = Math.tanh(x * drive) / Math.tanh(drive); }
+  shaper.curve = curve; shaper.oversample = '2x';
+  const low = ctx.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 180; low.gain.value = 5;
+  const body = ctx.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 420; body.Q.value = .8; body.gain.value = 3;
+  const harsh = ctx.createBiquadFilter(); harsh.type = 'peaking'; harsh.frequency.value = 3000; harsh.Q.value = 1; harsh.gain.value = -3;
+  const high = ctx.createBiquadFilter(); high.type = 'highshelf'; high.frequency.value = 7000; high.gain.value = -5;
   const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 3.5; comp.attack.value = .002; comp.release.value = .15;
-  bus = ctx.createGain();
-  bus.connect(low); low.connect(mid); mid.connect(high); high.connect(comp); comp.connect(master); master.connect(ctx.destination);
-  // soft wide room (stereo, decorrelated) so 8D has space around it
+  comp.threshold.value = -20; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = .002; comp.release.value = .12;
+  master = ctx.createGain(); master.gain.value = volGain();
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -1.5; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = .001; limiter.release.value = .06;
+  bus.connect(shaper); shaper.connect(low); low.connect(body); body.connect(harsh); harsh.connect(high); high.connect(comp);
+  comp.connect(master); master.connect(limiter); limiter.connect(ctx.destination);
+  // soft wide room so 8D has space around it
   const verb = ctx.createConvolver(), pre = ctx.createDelay(.1), wet = ctx.createGain(), rlp = ctx.createBiquadFilter();
   const len = ctx.sampleRate * .7 | 0, ir = ctx.createBuffer(2, len, ctx.sampleRate);
-  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.6); }
-  verb.buffer = ir; pre.delayTime.value = .02; rlp.type = 'lowpass'; rlp.frequency.value = 2200; wet.gain.value = .55;
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.6); }
+  verb.buffer = ir; pre.delayTime.value = .02; rlp.type = 'lowpass'; rlp.frequency.value = 2400; wet.gain.value = .5;
   revSend = ctx.createGain();
   revSend.connect(pre); pre.connect(rlp); rlp.connect(verb); verb.connect(wet); wet.connect(comp);
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate * .25 | 0, ctx.sampleRate);
   const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  const L_ = ctx.listener;
-  if (L_.forwardZ) { L_.forwardX.value = 0; L_.forwardY.value = 0; L_.forwardZ.value = -1; L_.upY.value = 1; }
+  const Ls = ctx.listener;
+  if (Ls.forwardZ) { Ls.forwardX.value = 0; Ls.forwardY.value = 0; Ls.forwardZ.value = -1; Ls.upY.value = 1; }
 }
-
-// f: body pitch, sub: sub-thump pitch, pop: the creamy "marble" clack, nf: cushion noise lowpass
 const PROFILES = {
-  creamy: { f: 150, drop: .55, dec: .13, sub: 66, subG: .5,  pop: 640, q: 2.4, popG: .6,  nz: .3,  nf: 1100, tick: .015, rev: .2 },
-  marble: { f: 124, drop: .5,  dec: .16, sub: 56, subG: .6,  pop: 500, q: 3,   popG: .7,  nz: .26, nf: 850,  tick: 0,    rev: .24 },
-  thock:  { f: 104, drop: .45, dec: .19, sub: 50, subG: .72, pop: 360, q: 1.9, popG: .5,  nz: .34, nf: 720,  tick: 0,    rev: .26 },
-  silky:  { f: 205, drop: .7,  dec: .085, sub: 84, subG: .28, pop: 960, q: 1.7, popG: .38, nz: .3, nf: 1700, tick: .04,  rev: .17 }
+  creamy: { f: 150, drop: .55, dec: .14, sub: 66, subG: .55, pop: 640, q: 2.4, popG: .7,  nz: .32, nf: 1100, tick: .02, rev: .2 },
+  marble: { f: 124, drop: .5,  dec: .17, sub: 56, subG: .65, pop: 500, q: 3,   popG: .8,  nz: .28, nf: 850,  tick: 0,   rev: .24 },
+  thock:  { f: 104, drop: .45, dec: .2,  sub: 50, subG: .75, pop: 360, q: 1.9, popG: .6,  nz: .36, nf: 720,  tick: 0,   rev: .26 },
+  silky:  { f: 205, drop: .7,  dec: .09, sub: 84, subG: .3,  pop: 960, q: 1.7, popG: .45, nz: .3,  nf: 1700, tick: .05, rev: .17 }
 };
 function env(g, t, peak, a, d) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
 const BIG = new Set(['Enter','Backspace','ShiftLeft','ShiftRight','Tab','CapsLock','ControlLeft','ControlRight']);
-
 function setPos(pn, x, y, z, t) {
   if (pn.positionX) { pn.positionX.setValueAtTime(x, t); pn.positionY.setValueAtTime(y, t); pn.positionZ.setValueAtTime(z, t); }
   else pn.setPosition(x, y, z);
@@ -312,26 +431,24 @@ function setPos(pn, x, y, z, t) {
 function rampPos(pn, x, y, z, t) {
   if (pn.positionX) { pn.positionX.linearRampToValueAtTime(x, t); pn.positionY.linearRampToValueAtTime(y, t); pn.positionZ.linearRampToValueAtTime(z, t); }
 }
-
 function play(code, up) {
   initAudio();
   const p = PROFILES[S.profile]; if (!p) return;
   const t = ctx.currentTime;
-  const k = keys[code] || { x: .5, y: .5, i: 0 };
+  const k = keys[code] || { nx: .5, ny: .5, i: 0 };
   const big = code === 'Space' ? 1 : BIG.has(code) ? .6 : 0;
   const vary = 1 + ((k.i % 14) - 7) * .01 + (Math.random() - .5) * .035;
   const f = p.f * vary * (1 - big * .2);
-  const v = up ? .3 : 1;
+  const v = up ? .35 : 1;
   const life = .5;
 
-  // voice -> (8D panner) -> bus ; voice -> reverb
-  const voice = ctx.createGain(); voice.gain.value = .85;
+  const voice = ctx.createGain(); voice.gain.value = 1;
   if (S.d8 !== 'off') {
     const pn = ctx.createPanner();
-    pn.panningModel = 'HRTF'; pn.distanceModel = 'inverse'; pn.refDistance = 1; pn.rolloffFactor = .25;
-    let a = (k.x - .5) * 2.7;                                  // keys spread left to right around you
-    if (S.d8 === 'orbit') a += performance.now() / 1000 * .9;  // whole sound field spins
-    const r = 1.3, y = (.5 - k.y) * 1.1;
+    pn.panningModel = 'HRTF'; pn.distanceModel = 'inverse'; pn.refDistance = 2; pn.rolloffFactor = .2;
+    let a = (k.nx - .5) * 2.7;
+    if (S.d8 === 'orbit') a += performance.now() / 1000 * .9;
+    const r = 1.3, y = (.5 - k.ny) * 1.1;
     setPos(pn, Math.sin(a) * r, y, -Math.cos(a) * r, t);
     if (S.d8 === 'orbit') { const a2 = a + .35; rampPos(pn, Math.sin(a2) * r, y, -Math.cos(a2) * r, t + .35); }
     voice.connect(pn); pn.connect(bus);
@@ -339,37 +456,32 @@ function play(code, up) {
   const send = ctx.createGain(); send.gain.value = p.rev * (big ? 1.3 : 1) * (S.d8 !== 'off' ? 1.25 : 1);
   voice.connect(send); send.connect(revSend);
 
-  // 1. body: round low thump gliding down
   const f0 = f * (up ? 1.45 : 1.3);
   const o = ctx.createOscillator(), og = ctx.createGain(), lp = ctx.createBiquadFilter();
   o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * p.drop, t + .07);
-  lp.type = 'lowpass'; lp.frequency.value = 750;
-  env(og, t, .7 * v, .004, (up ? .45 : 1) * p.dec * (1 + big * .8));
+  lp.type = 'lowpass'; lp.frequency.value = 800;
+  env(og, t, .8 * v, .004, (up ? .45 : 1) * p.dec * (1 + big * .8));
   o.connect(lp); lp.connect(og); og.connect(voice); o.start(t); o.stop(t + life);
 
-  // 2. sub: the deep "thock" you feel
   const s = ctx.createOscillator(), sg = ctx.createGain();
   s.type = 'sine'; s.frequency.setValueAtTime(p.sub * (up ? 1.3 : 1) * (1 - big * .15) * 1.25, t); s.frequency.exponentialRampToValueAtTime(p.sub * (1 - big * .15), t + .05);
-  env(sg, t, p.subG * v * (1 + big * .3), .005, .09 + big * .07);
+  env(sg, t, p.subG * v * (1 + big * .3), .005, .1 + big * .07);
   s.connect(sg); sg.connect(voice); s.start(t); s.stop(t + life);
 
-  // 3. pop: creamy marble clack (resonant band of noise)
   const n = ctx.createBufferSource(); n.buffer = noiseBuf;
   const bp = ctx.createBiquadFilter(), pg = ctx.createGain();
   bp.type = 'bandpass'; bp.Q.value = p.q;
   const pf = p.pop * (up ? 1.35 : 1) * vary * (1 - big * .18);
   bp.frequency.setValueAtTime(pf * 1.15, t); bp.frequency.exponentialRampToValueAtTime(pf * .85, t + .03);
-  env(pg, t, p.popG * v * 1.6, .002, .03 + big * .015);
+  env(pg, t, p.popG * v * 1.8, .002, .032 + big * .015);
   n.connect(bp); bp.connect(pg); pg.connect(voice);
 
-  // 4. cushion: soft lubed/foam air
   const cl = ctx.createBiquadFilter(), cg = ctx.createGain();
   cl.type = 'lowpass'; cl.Q.value = .5;
   cl.frequency.setValueAtTime(p.nf * (up ? 1.3 : 1), t); cl.frequency.exponentialRampToValueAtTime(p.nf * .35, t + .05);
   env(cg, t, p.nz * v, .002, .04 + big * .025);
   n.connect(cl); cl.connect(cg); cg.connect(voice);
 
-  // 5. tiny top-out tick (only on lighter profiles)
   if (p.tick > 0) {
     const tf = ctx.createBiquadFilter(), tg = ctx.createGain();
     tf.type = 'bandpass'; tf.frequency.value = 1700 + Math.random() * 300; tf.Q.value = 1.4;
@@ -381,27 +493,29 @@ function play(code, up) {
 function demo() { ['KeyA','KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL','Semicolon'].forEach((c, i) => setTimeout(() => { play(c); setTimeout(() => play(c, true), 70); }, i * 110)); }
 
 // ---------- key presses (with Fn layer) ----------
-let caps = false, fnHeld = false, fnUsed = false;
+let fnHeld = false, fnUsed = false;
 function press(code) {
-  const o = keys[code]; if (!o || o.down) return;
-  o.down = true; o.el.classList.add('down'); o.heat = 1;
-  ripples.push({ x: o.x, y: o.y, t: performance.now() / 1000 });
+  const k = keys[code]; if (!k || k.down) return;
+  k.down = true; k.heat = 1; k.v = Math.max(k.v, 6);
+  rings.push({ x: k.cx, y: k.cy, nx: k.nx, ny: k.ny, t: performance.now() / 1000, c: k.a > .05 ? k.c : hex(S.color) });
+  if (rings.length > 24) rings.shift();
   play(code, false);
   if (code === 'Fn') { fnHeld = true; fnUsed = false; return; }
-  o.sent = fnHeld && FN[code] ? FN[code] : code;
+  k.sent = fnHeld && FN[code] ? FN[code] : code;
   if (fnHeld) fnUsed = true;
-  if (native) native.keyDown(o.sent);
-  if (code === 'CapsLock') { caps = !caps; o.el.classList.toggle('on', caps); }
+  if (native) native.keyDown(k.sent);
+  if (code === 'CapsLock') { caps_ = !caps_; dirty = true; }
 }
 function release(code) {
-  const o = keys[code]; if (!o || !o.down) return;
-  o.down = false; o.el.classList.remove('down');
+  const k = keys[code]; if (!k || !k.down) return;
+  k.down = false;
   play(code, true);
   if (code === 'Fn') { fnHeld = false; if (!fnUsed) togglePanel(); return; }
-  if (native && o.sent) native.keyUp(o.sent);
-  o.sent = null;
+  if (native && k.sent) native.keyUp(k.sent);
+  k.sent = null;
 }
-const releaseAll = () => { list.forEach(o => { o.down = false; o.sent = null; o.el.classList.remove('down'); }); fnHeld = false; if (native) native.releaseAll(); };
+const pointers = new Map();
+const releaseAll = () => { list.forEach(k => { k.down = false; k.sent = null; }); pointers.clear(); fnHeld = false; if (native) native.releaseAll(); };
 
 addEventListener('keydown', e => {
   if (!keys[e.code] || e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
@@ -411,22 +525,29 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (!keys[e.code]) return; release(e.code); if (e.code.startsWith('Meta')) releaseAll(); });
 addEventListener('blur', releaseAll);
 
-kb.addEventListener('pointerdown', e => {
-  const k = e.target.closest('.key'); if (!k) return;
-  e.preventDefault(); k.setPointerCapture?.(e.pointerId); press(k.dataset.code);
+// touch: hit-test on the grid (each key owns half the gap around it, so there are no dead spots)
+function hit(x, y) {
+  for (const k of list) if (x >= k.x - G / 2 && x <= k.x + k.ww + G / 2 && y >= k.y - G / 2 && y <= k.y + k.hh + G / 2) return k;
+  return null;
+}
+kbEl.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (btRect && e.clientX >= btRect.x && e.clientX <= btRect.x + btRect.w && e.clientY >= btRect.y && e.clientY <= btRect.y + btRect.h) { togglePanel(); return; }
+  const k = hit(e.clientX, e.clientY); if (!k) return;
+  try { kbEl.setPointerCapture(e.pointerId); } catch (x) {}
+  pointers.set(e.pointerId, k.code); press(k.code);
 });
-const up = e => { const k = e.target.closest('.key'); if (k) release(k.dataset.code); };
-kb.addEventListener('pointerup', up); kb.addEventListener('pointercancel', up); kb.addEventListener('lostpointercapture', up);
+const lift = e => { const code = pointers.get(e.pointerId); if (code) { pointers.delete(e.pointerId); release(code); } };
+kbEl.addEventListener('pointerup', lift); kbEl.addEventListener('pointercancel', lift); kbEl.addEventListener('lostpointercapture', lift);
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, initAudio, { once: true }));
+addEventListener('resize', () => { releaseAll(); measure(); });
 
 // ---------- bluetooth (only inside the Android app) ----------
-const conn = $('conn'), btDot = $('bt');
-btDot.innerHTML = '<i></i>';
-btDot.onclick = togglePanel;
+const conn = $('conn');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let firstState = true, autoShown = false;
 window.onBt = st => {
-  btDot.className = st.status === 'connected' ? 'ok' : st.status === 'connecting' ? 'wait' : '';
+  btState = st.status; dirty = true;
   let h = '';
   const btn = (label, fn, main) => `<button class="pbtn${main ? ' main' : ''}" data-fn="${fn}">${label}</button>`;
   switch (st.status) {
@@ -444,7 +565,7 @@ window.onBt = st => {
       h = `<div id="connStatus">This phone doesn't let apps act as a Bluetooth keyboard (the maker turned off the HID profile).</div>`; break;
     case 'starting':
       h = `<div id="connStatus">Starting Bluetooth keyboard…</div>`; break;
-    default: { // ready
+    default: {
       const pcs = (st.paired || []).slice().sort((a, b) => b.pc - a.pc);
       const name = esc(st.phone || 'this phone');
       if (st.pairing) h += `<div id="connStatus">Pairing… accept the request on the phone <b>and</b> the computer.</div>`;
@@ -465,14 +586,14 @@ conn.addEventListener('click', e => {
   else if (b.dataset.pair) native.pair(b.dataset.pair);
   else if (b.dataset.fn && native[b.dataset.fn]) native[b.dataset.fn]();
 });
+
+measure();
 if (native) {
   $('hapRow').hidden = false;
   try { const h = localStorage.getItem('gk_haptics'); if (h === '0') { $('haptics').checked = false; native.setHaptics(false); } } catch (e) {}
   $('haptics').onchange = e => { native.setHaptics(e.target.checked); try { localStorage.setItem('gk_haptics', e.target.checked ? '1' : '0'); } catch (x) {} };
   try { window.onBt(JSON.parse(native.state())); } catch (e) {}
 }
-
-measure();
 requestAnimationFrame(frame);
 </script>
 </body>
